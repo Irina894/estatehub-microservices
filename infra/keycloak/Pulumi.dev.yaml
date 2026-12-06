@@ -1,0 +1,7 @@
+config:
+  estatehub-keycloak:keycloakUrl: http://localhost:8080
+  estatehub-keycloak:adminUser: admin
+  # true  = тимчасові паролі: Keycloak змусить змінити пароль при першому вході (вимога методички);
+  # false = звичайні паролі, зручно для Postman (Resource Owner Password). Пароль адміністратора: pulumi config set --secret adminPassword admin123
+  estatehub-keycloak:temporaryPasswords: "false"
+encryptionsalt: v1:qO9BrdBzCt8=:v1:f5dMep/riJcv/HBn:mbV8W38mp6YYqIjkX8e/udrTWv7PPw==

@@ -1,0 +1,13 @@
+@model LoginViewModel
+
+<h2>Вхід</h2>
+<form asp-action="Login" method="post">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div asp-validation-summary="All" class="error"></div>
+    <label asp-for="Username">Логін</label>
+    <input asp-for="Username" autofocus autocomplete="username" />
+    <label asp-for="Password">Пароль</label>
+    <input asp-for="Password" autocomplete="current-password" />
+    <button type="submit">Увійти</button>
+</form>
+<p class="hint">Тестові користувачі: alice / bob (пароль Pass123$)</p>

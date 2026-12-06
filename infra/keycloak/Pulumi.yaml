@@ -1,0 +1,3 @@
+name: estatehub-keycloak
+description: Infrastructure as Code для Keycloak платформи EstateHub - realm, resource servers зі scopes, ролі, clients, тестові користувачі (Лаб. 9, Ч.3)
+runtime: dotnet
