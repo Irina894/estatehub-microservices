@@ -1,5 +1,6 @@
 using Deals.Api.IntegrationEvents;
 using Microsoft.AspNetCore.Mvc;
+using Platform.Security;
 
 namespace Deals.Api.Controllers;
 
@@ -12,6 +13,7 @@ namespace Deals.Api.Controllers;
 [Route("api/property-snapshots")]
 public class PropertySnapshotsController(PropertySnapshotStore store) : ControllerBase
 {
+    [RequirePermission(Permissions.Deals.Read)]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<PropertySnapshotRow>>> GetAll(CancellationToken ct) =>
         Ok(await store.ListAsync(ct));

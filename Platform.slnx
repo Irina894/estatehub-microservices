@@ -20,7 +20,15 @@
     <Project Path="Services/Reviews/Reviews.Tests/Reviews.Tests.csproj" />
     <Project Path="Services/Reviews/Reviews.WebApi/Reviews.WebApi.csproj" />
   </Folder>
+  <Folder Name="/Services/Auth/">
+    <Project Path="Services/Auth/Auth.Api/Auth.Api.csproj" />
+  </Folder>
+  <Folder Name="/Services/Payments/">
+    <Project Path="Services/Payments/Payments.Api/Payments.Api.csproj" />
+  </Folder>
   <Project Path="Platform.Aggregator/Platform.Aggregator.csproj" />
+  <Project Path="Platform.IdentityServer/Platform.IdentityServer.csproj" />
+  <Project Path="Platform.Security/Platform.Security.csproj" />
   <Project Path="Platform.ApiGateway/Platform.ApiGateway.csproj" />
   <Project Path="Platform.EventBus/Platform.EventBus.csproj" />
   <Project Path="Platform.AppHost/Platform.AppHost.csproj" />

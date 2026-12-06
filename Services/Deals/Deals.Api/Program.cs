@@ -8,11 +8,17 @@ using Deals.Bll.Mapping;
 using Deals.Bll.Services;
 using Deals.Dal;
 using Deals.Domain.Interfaces;
+using Platform.Security;
 using Platform.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();   // Serilog, OpenTelemetry, health checks, service discovery (Лаб. 5)
+
+// ---- Лаб. 9: автентифікація й авторизація ----
+// JWT перевіряється локально (Auth Service / IdentityServer / Keycloak), доступ до endpoint-ів - за [RequirePermission]
+builder.AddPlatformAuthentication("deals");
+builder.Services.AddPlatformPermissions();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -67,6 +73,9 @@ app.UseMiddleware<CorrelationIdMiddleware>();   // CorrelationId у всіх л�
 app.UseExceptionHandler();
 app.UseSwagger();
 app.UseSwaggerUI();
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllers();
 app.MapGrpcService<DealsGrpcService>();
 app.MapGrpcHealthChecksService();                // grpc.health.v1.Health/Check

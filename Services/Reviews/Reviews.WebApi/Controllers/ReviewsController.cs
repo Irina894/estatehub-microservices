@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Platform.Security;
 using Reviews.Application.Commands.AddComment;
 using Reviews.Application.Commands.CreateReview;
 using Reviews.Application.Commands.DeleteReview;
@@ -19,6 +20,7 @@ namespace Reviews.WebApi.Controllers;
 public sealed class ReviewsController(ISender sender, ReviewsMetrics metrics) : ControllerBase
 {
     /// <summary>Список відгуків (фільтри, пошук, пагінація).</summary>
+    [RequirePermission(Permissions.Reviews.Read)]
     [HttpGet]
     [ProducesResponseType(typeof(PagedResult<ReviewListItemDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<ReviewListItemDto>>> GetList(
@@ -27,6 +29,7 @@ public sealed class ReviewsController(ISender sender, ReviewsMetrics metrics) : 
         Ok(await sender.Send(new GetReviewsListQuery(productId, minRating, search, page, pageSize), ct));
 
     /// <summary>Відгук за ідентифікатором (ObjectId).</summary>
+    [RequirePermission(Permissions.Reviews.Read)]
     [HttpGet("{id}", Name = "GetReviewById")]
     [ProducesResponseType(typeof(ReviewDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -39,6 +42,7 @@ public sealed class ReviewsController(ISender sender, ReviewsMetrics metrics) : 
     }
 
     /// <summary>Створити відгук.</summary>
+    [RequirePermission(Permissions.Reviews.Create)]
     [HttpPost]
     [ProducesResponseType(typeof(ReviewDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -54,6 +58,7 @@ public sealed class ReviewsController(ISender sender, ReviewsMetrics metrics) : 
     }
 
     /// <summary>Оновити відгук. Якщо передано version і вона застаріла, повертається 409.</summary>
+    [RequirePermission(Permissions.Reviews.Create)]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(ReviewDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -66,6 +71,7 @@ public sealed class ReviewsController(ISender sender, ReviewsMetrics metrics) : 
     }
 
     /// <summary>Додати коментар до відгуку.</summary>
+    [RequirePermission(Permissions.Reviews.Create)]
     [HttpPost("{id}/comments")]
     [ProducesResponseType(typeof(ReviewDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -79,6 +85,7 @@ public sealed class ReviewsController(ISender sender, ReviewsMetrics metrics) : 
     }
 
     /// <summary>Видалити відгук.</summary>
+    [RequirePermission(Permissions.Reviews.Delete)]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

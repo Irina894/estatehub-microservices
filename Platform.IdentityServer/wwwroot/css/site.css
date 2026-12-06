@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; background: #f4f6f5; margin: 0; display: grid; place-items: center; min-height: 100vh; }
+.card { background: #fff; padding: 2rem 2.5rem; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,.08); width: min(92vw, 380px); }
+h1 { font-size: 1.3rem; color: #1f5c4a; margin: 0 0 1rem; }
+label { display: block; margin: .75rem 0 .25rem; font-size: .85rem; color: #444; }
+input[type=text], input[type=password], input:not([type]) { width: 100%; padding: .6rem; border: 1px solid #ccd; border-radius: 8px; box-sizing: border-box; }
+button { margin-top: 1.25rem; width: 100%; padding: .7rem; border: 0; border-radius: 999px; background: #1f5c4a; color: #fff; font-size: 1rem; cursor: pointer; }
+.error { color: #b3261e; font-size: .85rem; }
+.hint { color: #777; font-size: .8rem; margin-top: 1rem; }

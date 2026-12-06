@@ -5,6 +5,7 @@ using Reviews.WebApi.IntegrationEvents;
 using Reviews.WebApi.Metrics;
 using Reviews.Infrastructure;
 using Reviews.Infrastructure.Seeding;
+using Platform.Security;
 using Platform.ServiceDefaults;
 using Reviews.WebApi.ExceptionHandling;
 using Reviews.WebApi.Middleware;
@@ -12,6 +13,11 @@ using Reviews.WebApi.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();   // Serilog, OpenTelemetry, health checks, service discovery (Лаб. 5)
+
+// ---- Лаб. 9: автентифікація й авторизація ----
+// JWT перевіряється локально (Auth Service / IdentityServer / Keycloak), доступ до endpoint-ів - за [RequirePermission]
+builder.AddPlatformAuthentication("reviews");
+builder.Services.AddPlatformPermissions();
 
 // ---- Кеш (Лаб. 6) ----
 // L1: кеш у пам'яті з обмеженням розміру (кожен запис має Size = 1, тож максимум 10 000 записів)
@@ -53,6 +59,9 @@ app.UseExceptionHandler();
 
 app.UseSwagger();
 app.UseSwaggerUI();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 app.MapGrpcService<ReviewsGrpcService>();

@@ -9,6 +9,7 @@ using Catalog.Dal.Seeding;
 using Catalog.Api.IntegrationEvents;
 using Microsoft.EntityFrameworkCore;
 using Platform.EventBus;
+using Platform.Security;
 using Platform.ServiceDefaults;
 using Serilog;
 
@@ -17,6 +18,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Serilog, OpenTelemetry, health checks, service discovery - спільні для платформи (Лаб. 5).
 // Власну конфігурацію Serilog з Лаб. 3 прибрано, бо її замінює ServiceDefaults.
 builder.AddServiceDefaults();
+
+// ---- Лаб. 9: автентифікація й авторизація ----
+// JWT перевіряється локально (Auth Service / IdentityServer / Keycloak), доступ до endpoint-ів - за [RequirePermission]
+builder.AddPlatformAuthentication("catalog");
+builder.Services.AddPlatformPermissions();
 
 // ---- DAL ----
 var connectionString = builder.Configuration.GetConnectionString("CatalogDb")
@@ -68,6 +74,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 app.MapGrpcService<CatalogGrpcService>();

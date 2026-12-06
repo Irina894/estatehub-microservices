@@ -11,6 +11,8 @@ using Grpc.Health.V1;
 using Reviews.Grpc;
 using Platform.Aggregator.Models;
 using Platform.Aggregator.Services;
+using Platform.Aggregator.Security;
+using Platform.Security;
 using Platform.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,15 +21,25 @@ builder.AddServiceDefaults();
 
 builder.Services.Configure<AggregatorOptions>(builder.Configuration.GetSection(AggregatorOptions.SectionName));
 
+// ---- Лаб. 9: Aggregator перевіряє токен вхідних запитів і сам автентифікується в сервісах (Client Credentials) ----
+builder.AddPlatformAuthentication("aggregator", validateAudience: false);
+builder.Services.AddAuthorization();
+builder.Services.AddHttpClient(ClientCredentialsTokenProvider.HttpClientName);   // клієнт для /connect/token
+builder.Services.AddSingleton<ClientCredentialsTokenProvider>();
+builder.Services.AddTransient<BearerTokenHandler>();
+
 // Typed HttpClients: адреса за логічними іменами ресурсів AppHost.
 // https+http:// = «HTTPS, якщо доступний, інакше HTTP». CorrelationIdHandler додано в ServiceDefaults.
 // Лаб. 7: кожен клієнт має власну політику стійкості (див. таблицю в README):
 // Deals і Catalog - критичні (ResilienceProfile.Critical), Reviews - некритичний (NonCritical).
 builder.Services.AddHttpClient<DealsClient>(c => c.BaseAddress = new Uri("https+http://deals-api"))
+    .AddHttpMessageHandler<BearerTokenHandler>()
     .AddHttpResilience("deals-api", ResilienceProfile.Critical);
 builder.Services.AddHttpClient<CatalogClient>(c => c.BaseAddress = new Uri("https+http://catalog-api"))
+    .AddHttpMessageHandler<BearerTokenHandler>()
     .AddHttpResilience("catalog-api", ResilienceProfile.Critical);
 builder.Services.AddHttpClient<ReviewsClient>(c => c.BaseAddress = new Uri("https+http://reviews-api"))
+    .AddHttpMessageHandler<BearerTokenHandler>()
     .AddHttpResilience("reviews-api", ResilienceProfile.NonCritical);
 
 // ---- gRPC-клієнти (Лаб. 6): згенеровані з .proto; адреса за логічним іменем ресурсу AppHost ----
@@ -70,6 +82,8 @@ var app = builder.Build();
 ResilienceLog.Initialize(app.Services.GetRequiredService<ILoggerFactory>());   // логер для OnRetry / OnCircuitOpened
 
 app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 app.MapDefaultEndpoints();
 
@@ -82,6 +96,7 @@ void AddGrpcService<TClient>(string service, ResilienceProfile profile) where TC
     var clientBuilder = builder.Services
         .AddGrpcClient<TClient>(o => o.Address = new Uri($"https://{service}"))
         .AddInterceptor<GrpcClientLoggingInterceptor>()
+        .AddHttpMessageHandler<BearerTokenHandler>()   // Лаб. 9: Bearer-токен Client Credentials у кожному gRPC-виклику
         .AddGrpcResilience(service, profile);
 
     TrustDevCertificate(clientBuilder);

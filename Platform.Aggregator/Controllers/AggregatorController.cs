@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Grpc.Core;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Platform.Aggregator.Models;
 using Platform.Aggregator.Services;
@@ -7,6 +8,7 @@ using Platform.Aggregator.Services;
 namespace Platform.Aggregator.Controllers;
 
 [ApiController]
+[Authorize]   // Лаб. 9: потрібен валідний токен (Gateway також перевіряє його перед проксіюванням)
 [Route("api/aggregator")]
 [Produces("application/json")]
 public class AggregatorController(

@@ -3,6 +3,7 @@ using Catalog.Bll.Services;
 using Catalog.Domain.Exceptions;
 using Catalog.Grpc;
 using Grpc.Core;
+using Platform.Security;
 
 namespace Catalog.Api.Grpc;
 
@@ -11,6 +12,7 @@ namespace Catalog.Api.Grpc;
 /// моделей у повідомлення. Сервіси - це ті самі (кешовані) <see cref="IPropertyService"/> / <see cref="ICategoryService"/>,
 /// що й у REST-контролерах, тому кешування працює для обох протоколів без дублювання коду.
 /// </summary>
+[RequirePermission(Permissions.Catalog.Read)]   // Лаб. 9: gRPC теж вимагає токен (M2M токен Aggregator має scope catalog.read)
 public class CatalogGrpcService(IPropertyService properties, ICategoryService categories)
     : CatalogService.CatalogServiceBase
 {

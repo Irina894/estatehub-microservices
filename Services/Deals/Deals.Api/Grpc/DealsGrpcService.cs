@@ -4,6 +4,7 @@ using Deals.Domain.Exceptions;
 using Deals.Grpc;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Platform.Security;
 
 namespace Deals.Api.Grpc;
 
@@ -11,6 +12,7 @@ namespace Deals.Api.Grpc;
 /// gRPC-адаптер над BLL: валідує вхід, викликає <see cref="IApplicationService"/> (той самий кешований сервіс, що й REST)
 /// і перетворює доменну модель у повідомлення та доменні винятки у <see cref="RpcException"/>.
 /// </summary>
+[RequirePermission(Permissions.Deals.Read)]   // Лаб. 9: gRPC теж вимагає токен (M2M токен Aggregator має scope deals.read)
 public class DealsGrpcService(IApplicationService applications) : DealsService.DealsServiceBase
 {
     public override async Task<ApplicationReply> GetApplication(GetApplicationRequest request, ServerCallContext context)

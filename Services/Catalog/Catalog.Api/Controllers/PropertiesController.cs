@@ -4,6 +4,7 @@ using Catalog.Bll.Dtos;
 using Catalog.Bll.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Platform.Security;
 
 namespace Catalog.Api.Controllers;
 
@@ -19,6 +20,7 @@ public class PropertiesController(
     CatalogEventPublisher events) : ApiControllerBase
 {
     /// <summary>Список із фільтрами, сортуванням і пагінацією (усе в SQL).</summary>
+    [RequirePermission(Permissions.Catalog.Read)]
     [HttpGet]
     [ProducesResponseType(typeof(PagedResult<PropertyDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -35,6 +37,7 @@ public class PropertiesController(
     }
 
     /// <summary>Об'єкт з усіма деталями (Eager Loading).</summary>
+    [RequirePermission(Permissions.Catalog.Read)]
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(PropertyDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -42,6 +45,7 @@ public class PropertiesController(
         => Ok(await service.GetByIdAsync(id, ct));
 
     /// <summary>Вільні об'єкти міста від найдешевших (друга специфікація).</summary>
+    [RequirePermission(Permissions.Catalog.Read)]
     [HttpGet("featured")]
     public async Task<ActionResult<IReadOnlyList<PropertyDto>>> GetFeatured([FromQuery] string city, [FromQuery] int limit = 5, CancellationToken ct = default)
     {
@@ -52,6 +56,7 @@ public class PropertiesController(
     }
 
     /// <summary>Об'єкти зі зручністю X, додані після дати (LINQ через проміжну сутність M:N).</summary>
+    [RequirePermission(Permissions.Catalog.Read)]
     [HttpGet("by-amenity")]
     public async Task<ActionResult<IReadOnlyList<PropertyDto>>> GetByAmenity([FromQuery] string amenity, [FromQuery] DateTime? since, CancellationToken ct)
     {
@@ -61,6 +66,7 @@ public class PropertiesController(
         return Ok(await service.GetByAmenitySinceAsync(amenity.Trim(), since ?? DateTime.UtcNow.AddYears(-10), ct));
     }
 
+    [RequirePermission(Permissions.Catalog.Create)]
     [HttpPost]
     [ProducesResponseType(typeof(PropertyDetailsDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -76,6 +82,7 @@ public class PropertiesController(
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);   // 201 + Location
     }
 
+    [RequirePermission(Permissions.Catalog.Update)]
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdatePropertyDto dto, CancellationToken ct)
@@ -87,6 +94,7 @@ public class PropertiesController(
         return NoContent();
     }
 
+    [RequirePermission(Permissions.Catalog.Update)]
     [HttpPut("{id:guid}/price")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> ChangePrice(Guid id, [FromBody] ChangePriceDto dto, CancellationToken ct)
@@ -99,6 +107,7 @@ public class PropertiesController(
         return NoContent();
     }
 
+    [RequirePermission(Permissions.Catalog.Publish)]
     [HttpPut("{id:guid}/status")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -111,6 +120,7 @@ public class PropertiesController(
     }
 
     /// <summary>М'яке видалення (IsDeleted = 1).</summary>
+    [RequirePermission(Permissions.Catalog.Delete)]
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
@@ -121,6 +131,7 @@ public class PropertiesController(
         return NoContent();
     }
 
+    [RequirePermission(Permissions.Catalog.Update)]
     [HttpPost("{id:guid}/amenities/{amenityId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -130,6 +141,7 @@ public class PropertiesController(
         return NoContent();
     }
 
+    [RequirePermission(Permissions.Catalog.Update)]
     [HttpDelete("{id:guid}/amenities/{amenityId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveAmenity(Guid id, Guid amenityId, CancellationToken ct)

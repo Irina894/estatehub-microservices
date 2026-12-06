@@ -1,5 +1,6 @@
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Platform.Security;
 using MediatR;
 using Reviews.Application.Common.Models;
 using Reviews.Application.Queries.GetReviewById;
@@ -13,6 +14,7 @@ namespace Reviews.WebApi.Grpc;
 /// gRPC-адаптер над шаром Application (як REST-контролер): надсилає ті самі запити MediatR, тож проходить ті самі
 /// behaviors (логування, валідація, кеш). Доменні й валідаційні винятки перетворюються на <see cref="RpcException"/>.
 /// </summary>
+[RequirePermission(Permissions.Reviews.Read)]   // Лаб. 9: gRPC теж вимагає токен (M2M токен Aggregator має scope reviews.read)
 public class ReviewsGrpcService(ISender sender) : ReviewsService.ReviewsServiceBase
 {
     public override async Task<ReviewReply> GetReview(GetReviewRequest request, ServerCallContext context)

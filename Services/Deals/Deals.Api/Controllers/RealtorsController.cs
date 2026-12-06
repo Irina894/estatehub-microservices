@@ -1,6 +1,7 @@
 using Deals.Bll.DTOs;
 using Deals.Bll.Services;
 using Microsoft.AspNetCore.Mvc;
+using Platform.Security;
 
 namespace Deals.Api.Controllers;
 
@@ -8,12 +9,15 @@ namespace Deals.Api.Controllers;
 [Route("api/[controller]")]
 public class RealtorsController(IRealtorService service) : ControllerBase
 {
+    [RequirePermission(Permissions.Deals.Read)]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<RealtorDto>>> GetAll() => Ok(await service.GetAllAsync());
 
+    [RequirePermission(Permissions.Deals.Read)]
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<RealtorDto>> Get(Guid id) => Ok(await service.GetAsync(id));
 
+    [RequirePermission(Permissions.Deals.Create)]
     [HttpPost]
     public async Task<ActionResult<RealtorDto>> Create(CreateRealtorDto dto)
     {
@@ -21,11 +25,13 @@ public class RealtorsController(IRealtorService service) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
+    [RequirePermission(Permissions.Deals.Update)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<RealtorDto>> Update(Guid id, UpdateRealtorDto dto) =>
         Ok(await service.UpdateAsync(id, dto));
 
     /// <summary>Деактивація (рієлтор пов'язаний з історією заявок, фізично не видаляється).</summary>
+    [RequirePermission(Permissions.Deals.Delete)]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Deactivate(Guid id)
     {
