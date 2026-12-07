@@ -868,3 +868,6 @@ Catalog.Api ──publish──▶ catalog-events (topic, durable)
 - **Transactional Outbox не реалізовано** (за бажанням): між збереженням у БД і публікацією застосунок може впасти — тоді подію буде втрачено. Збій публікації логується як помилка (`Failed to publish ...`), а клієнт не отримує 500 після вже збереженої зміни.
 - Reviews зіставляє відгуки за **старою назвою** (в Reviews обʼєкт має числовий `productId`, у Каталозі — Guid; та сама тимчасова відповідність, що й `ReviewProductMap` в Aggregator). Кеш окремих відгуків за id (`reviews:review:{id}`) оновиться за TTL, списки скидаються одразу.
 - Код написаний без можливості скомпілювати; перед здачею — `dotnet build`. Якщо restore не знайде версію пакета, виконайте `dotnet add package RabbitMQ.Client` / `Aspire.RabbitMQ.Client` у `Platform.EventBus` і `Aspire.Hosting.RabbitMQ` у `Platform.AppHost`.
+
+## Лаб. 10: Kubernetes
+Див. [docs/lab10/README.md](docs/lab10/README.md) і [deploy/k8s/README.md](deploy/k8s/README.md).

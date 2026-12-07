@@ -426,3 +426,7 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Лаб. 10: секрети aspirate
+**/aspirate-secrets.json
+**/aspirate-state.json
